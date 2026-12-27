@@ -74,3 +74,120 @@ Example: `chmod g+w file` adds write for the group.
 | `chown user:group file` | Changes owner and group |
 | `chgrp group file` | Changes only the group |
 | `sudo <command>` | Runs a command with admin rights |
+
+## 6. User account management
+
+### Create and verify a user
+
+```bash
+sudo useradd USERNAME
+sudo grep -w 'USERNAME' /etc/passwd
+```
+
+Create the user with a home directory:
+
+```bash
+sudo useradd -m USERNAME
+```
+
+Create the user, home directory and login shell in one command:
+
+```bash
+sudo useradd -m -s /bin/bash USERNAME
+```
+
+On Debian/Ubuntu, `sudo adduser USERNAME` also creates the home directory and asks for a password.
+
+### Set or change a password
+
+```bash
+sudo passwd USERNAME
+```
+
+### Modify user properties
+
+Change the login shell:
+
+```bash
+sudo usermod -s /bin/bash USERNAME
+```
+
+Change the recorded home directory (only updates the path in `/etc/passwd`):
+
+```bash
+sudo usermod -d /home/NEW_HOME USERNAME
+```
+
+Move an existing home directory's contents to the new location:
+
+```bash
+sudo usermod -d /home/NEW_HOME -m USERNAME
+```
+
+### Add a user to a group
+
+```bash
+sudo usermod -aG GROUPNAME USERNAME
+groups USERNAME
+```
+
+Example: adding `joker` to `sudo`:
+
+```bash
+sudo usermod -aG sudo joker
+```
+
+- Keep the `-a`. Without it, the user's groups are replaced instead of added to.
+- The admin group is `sudo` on Ubuntu/Debian and `wheel` on RHEL-family systems.
+
+### Lock and unlock an account
+
+```bash
+sudo usermod -L USERNAME
+sudo usermod -U USERNAME
+```
+
+`-L` locks the password only. A user with an SSH key may still be able to log in.
+
+### Delete a user
+
+```bash
+sudo userdel USERNAME
+```
+
+Delete the user and their home directory:
+
+```bash
+sudo userdel -r USERNAME
+```
+
+Check the current account with `whoami`. Be careful with `sudo` access and `userdel -r`, since they can grant powerful privileges or remove a user's files.
+
+### My findings
+
+- A new user has no password until I run `passwd`.
+- `useradd` does not always create a home directory. Use `-m` to be sure.
+- I created a home directory by hand with `sudo mkdir`, so it was owned by `root`, not the user.
+- `userdel -r` would not remove that directory. I had to change its owner to the user (`batman`) first, then delete the user and the directory.
+- If I create a home directory by hand in future:
+
+```bash
+sudo mkdir /home/USERNAME
+sudo chown USERNAME:USERNAME /home/USERNAME
+sudo chmod 750 /home/USERNAME
+```
+
+- `getent passwd USERNAME` shows the user record, including users not in the local file.
+
+### Shells and bytes
+
+| Check | Command |
+|---|---|
+| Login shell | `echo $SHELL` |
+| Shell I'm in right now | `echo $0` |
+| Shells installed | `cat /etc/shells` |
+| Bash version | `bash --version` |
+| File size in bytes | `wc -c file` or `ls -l file` |
+| File size, readable | `ls -lh file` |
+
+A shell reads the commands I type and runs them. Bash ("Bourne Again Shell") is one shell. A byte is 8 bits.
