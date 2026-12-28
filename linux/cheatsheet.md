@@ -191,3 +191,71 @@ sudo chmod 750 /home/USERNAME
 | File size, readable | `ls -lh file` |
 
 A shell reads the commands I type and runs them. Bash ("Bourne Again Shell") is one shell. A byte is 8 bits.
+
+## 7. System info, organising files and log investigation
+
+### System and user information
+
+| Command | What it does |
+|---|---|
+| `whoami` | Shows the current user |
+| `id` | Shows user ID, group ID and group memberships |
+| `uname -a` | Shows OS and kernel information |
+| `who` | Shows who is logged in |
+| `top` | Live view of processes and resource usage (press `q` to quit) |
+
+### Output redirection
+
+| Command | What it does |
+|---|---|
+| `command > file.txt` | Writes output to a file (creates it or **overwrites** it) |
+| `command >> file.txt` | **Appends** output to the end of a file |
+
+### Organising files
+
+| Command | What it does |
+|---|---|
+| `mkdir -p a/b/c` | Creates nested directories |
+| `cp -r dir backup/` | Copies a directory |
+| `mv old new` | Moves or renames |
+| `rm file` | Deletes a file |
+
+### Archive and compress with tar
+
+```bash
+tar -czf archive.tar.gz file1 file2
+```
+
+- `c` create, `z` compress with gzip, `f` the archive file name that follows
+- It makes a compressed `.tar.gz` archive, which is not the same format as `.zip`
+- List the contents: `tar -tzf archive.tar.gz`
+- Extract: `tar -xzf archive.tar.gz`
+
+### Check kernel messages and filter errors
+
+```bash
+sudo dmesg | grep -iE 'fail|error' > errors.txt
+```
+
+- `dmesg` prints kernel messages (hardware, drivers, boot problems)
+- `|` pipes the output into the next command
+- `grep -i` ignores upper and lower case (case-insensitive)
+- `grep -E` allows several patterns at once, separated by `|` (here: fail or error)
+- `>` saves the result to a file
+
+### Compare files and directories
+
+```bash
+diff file1 file2
+diff -r dir1 dir2 > differences.txt
+```
+
+- `diff` shows the lines that differ
+- `-r` compares directories recursively
+- With directories, it also reports files that exist in only one of them
+- Use `>>` instead of `>` to add to an existing report
+
+### My findings
+
+- A pipeline (`dmesg | grep | >`) lets me find, filter and save a result in a single line, like a small incident report.
+- `>` replaces a file's contents and `>>` appends, so use `>>` when keeping earlier results.
